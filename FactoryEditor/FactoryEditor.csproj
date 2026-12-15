@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <Folder Include="Assets\" />
+      <Folder Include="Core\" />
+      <Folder Include="Inspecotrs\" />
+      <Folder Include="Panels\" />
+      <Folder Include="Projects\" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\FactoryEngine\FactoryEngine.csproj" />
+    </ItemGroup>
+
+</Project>
