@@ -1,4 +1,4 @@
-﻿namespace FactoryEngine.ECS;
+﻿namespace FactoryEngine;
 
 public readonly struct EntityId : IEquatable<EntityId>
 {

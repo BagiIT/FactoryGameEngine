@@ -1,10 +1,8 @@
-﻿using Brutal.GlfwApi;
-using Brutal.OpenGlApi;
-using FactorySim.Engine.Platform;
+﻿using Brutal.OpenGlApi;
 
-namespace FactorySim.Engine.Graphics.Rendering;
+namespace FactorySim;
 
-internal sealed class DebugRenderer
+public sealed class DebugRenderer
 {
     private const GlFace FrontAndBack = (GlFace)0x0408;
     private static readonly GlEnum PolygonLine = (GlEnum)0x1B01;

@@ -3,30 +3,33 @@
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <TargetFramework>net10.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
+        <RootNamespace>FactorySim</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
-      <Folder Include="Assets\Audio\" />
-      <Folder Include="Assets\Data\" />
-      <Folder Include="Assets\Materials\" />
-      <Folder Include="Assets\Models\" />
-      <Folder Include="Assets\Prefabs\" />
-      <Folder Include="Assets\Scripts\Blocks\" />
-      <Folder Include="Assets\Scripts\Buildings\" />
-      <Folder Include="Assets\Scripts\Components\" />
-      <Folder Include="Assets\Scripts\Rendering\" />
-      <Folder Include="Assets\Scripts\Systems\" />
-      <Folder Include="Assets\Scripts\World\" />
-      <Folder Include="Assets\Shaders\" />
-      <Folder Include="Assets\Textures\" />
-      <Folder Include="Library\" />
-      <Folder Include="ProjectSettings\" />
+        <ProjectReference Include="../FactoryEngine/FactoryEngine.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\FactoryEngine\FactoryEngine.csproj" />
+        <PackageReference Include="Ahwoo.BRUTAL.Numerics" />
+        <PackageReference Include="Ahwoo.BRUTAL.Glfw" />
+        <PackageReference Include="Ahwoo.BRUTAL.ImGui" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Update="Assets/**/*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        </None>
+
+        <None Update="Assets/Scripts/**/*">
+            <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+            <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+        </None>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Folder Include="Assets/Prefabs/" />
     </ItemGroup>
 
 </Project>

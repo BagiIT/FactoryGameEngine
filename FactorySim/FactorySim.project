@@ -1,0 +1,10 @@
+{
+  "Name": "FactorySim",
+  "Version": "1.0.0",
+  "FormatVersion": 1,
+  "AssetsDirectory": "Assets",
+  "PrefabDirectory": "Assets/Prefabs",
+  "TextureDirectory": "Assets/Textures",
+  "ShaderDirectory": "Assets/Shaders",
+  "GameProject": "FactorySim.csproj"
+}

@@ -1,7 +1,7 @@
 ﻿using Brutal.Numerics;
-using FactorySim.Engine.ECS;
+using FactoryEngine.Graphics.Rendering.Atlas;
 
-namespace FactorySim.Engine.Graphics.Rendering;
+namespace FactoryEngine.Graphics.Rendering;
 
 public struct SpriteRenderer : IComponentData
 {

@@ -1,4 +1,4 @@
-﻿namespace FactorySim.Engine.Graphics;
+﻿namespace FactoryEngine.Graphics;
 
 public sealed class ImageData
 {

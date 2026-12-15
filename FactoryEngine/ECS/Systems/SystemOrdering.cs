@@ -1,4 +1,4 @@
-﻿namespace FactoryEngine.ECS.Systems;
+﻿namespace FactoryEngine;
 
 [AttributeUsage(AttributeTargets.Struct | AttributeTargets.Class)]
 public sealed class UpdateOrderAttribute : Attribute

@@ -1,6 +1,7 @@
 ﻿using Brutal.StbApi;
+using FactoryEngine.Graphics;
 
-namespace FactorySim.Engine.Graphics;
+namespace FactoryEngine;
 
 public static class ImageLoader
 {

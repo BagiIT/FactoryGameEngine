@@ -1,7 +1,7 @@
 ﻿using Brutal.GlfwApi;
 using Brutal.Numerics;
 
-namespace FactorySim.Engine.Platform;
+namespace FactoryEngine;
 
 public static class Input
 {

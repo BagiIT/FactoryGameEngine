@@ -1,6 +1,6 @@
 ﻿using Brutal.OpenGlApi;
 
-namespace FactorySim.Engine.Graphics.OpenGL;
+namespace FactoryEngine.Graphics.OpenGL;
 
 //make and bind after VAO vertexArrayss
 

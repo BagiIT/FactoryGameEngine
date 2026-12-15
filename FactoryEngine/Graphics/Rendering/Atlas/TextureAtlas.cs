@@ -1,7 +1,7 @@
 ﻿using Brutal.Numerics;
-using FactorySim.Engine.Graphics.OpenGL;
+using FactoryEngine.Graphics.OpenGL;
 
-namespace FactorySim.Engine.Graphics.Rendering;
+namespace FactoryEngine.Graphics.Rendering.Atlas;
 
 public sealed class TextureAtlas<TId> : IDisposable where TId : notnull
 {

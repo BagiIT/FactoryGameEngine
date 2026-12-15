@@ -1,7 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using Brutal.Numerics;
 
-namespace FactorySim.Engine.Graphics.Rendering;
+namespace FactoryEngine.Graphics.Rendering;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct SpriteVertex

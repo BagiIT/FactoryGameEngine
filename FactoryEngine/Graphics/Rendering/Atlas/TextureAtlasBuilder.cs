@@ -1,6 +1,6 @@
-﻿using FactorySim.Engine.Graphics.OpenGL;
+﻿using FactoryEngine.Graphics.OpenGL;
 
-namespace FactorySim.Engine.Graphics.Rendering;
+namespace FactoryEngine.Graphics.Rendering.Atlas;
 
 public sealed class TextureAtlasBuilder<TId> where TId : notnull
 {

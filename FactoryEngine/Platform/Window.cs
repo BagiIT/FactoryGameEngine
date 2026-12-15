@@ -2,7 +2,7 @@
 using Brutal.Numerics;
 using Brutal.OpenGlApi;
 
-namespace FactorySim.Engine.Platform;
+namespace FactoryEngine;
 
 public sealed class Window : IDisposable 
 {

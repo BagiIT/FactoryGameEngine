@@ -1,6 +1,4 @@
-﻿using FactoryEngine.ECS.Systems;
-
-namespace FactoryEngine.ECS;
+﻿namespace FactoryEngine;
 
 public struct SystemState
 {

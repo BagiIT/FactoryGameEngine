@@ -1,5 +1,49 @@
-<Solution>
-  <Project Path="FactoryEditor/FactoryEditor.csproj" />
-  <Project Path="FactoryEngine/FactoryEngine.csproj" />
-  <Project Path="FactorySim/FactorySim.csproj" />
-</Solution>
+<Project>
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+
+    <!-- Brutal Core -->
+    <PackageVersion Include="Ahwoo.BRUTAL.Core"
+                    Version="2026.10.4" />
+
+    <PackageVersion Include="Ahwoo.BRUTAL.Numerics"
+                    Version="2026.10.2" />
+
+    <!-- Window and Input -->
+    <PackageVersion Include="Ahwoo.BRUTAL.Glfw"
+                    Version="2026.10.5" />
+
+    <!-- Graphics -->
+    <PackageVersion Include="Ahwoo.BRUTAL.OpenGl"
+                    Version="2026.10.2" />
+
+    <PackageVersion Include="Ahwoo.BRUTAL.Stb"
+                    Version="2026.10.3" />
+
+    <PackageVersion Include="Ahwoo.BRUTAL.ShaderC"
+                    Version="2026.10.3" />
+
+    <!-- ImGui -->
+    <PackageVersion Include="Ahwoo.BRUTAL.ImGui"
+                    Version="2026.10.3" />
+
+    <PackageVersion Include="Ahwoo.BRUTAL.ImGui.Backends"
+                    Version="2026.10.3" />
+
+    <PackageVersion Include="Ahwoo.BRUTAL.ImGui.Native"
+                    Version="2026.10.3" />
+
+    <!-- Vulkan -->
+    <PackageVersion Include="Ahwoo.BRUTAL.Vulkan"
+                    Version="2026.10.3" />
+
+    <PackageVersion Include="Ahwoo.BRUTAL.Vulkan.Abstractions"
+                    Version="2026.10.3" />
+
+  </ItemGroup>
+
+</Project>

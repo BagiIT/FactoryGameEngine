@@ -1,4 +1,9 @@
-﻿namespace FactoryEngine.Core;
+﻿using Brutal.Numerics;
+using FactoryEngine.Components;
+using FactoryEngine.Graphics;
+using FactoryEngine.Graphics.Rendering;
+
+namespace FactoryEngine;
 
 public static class MouseUtils
 {

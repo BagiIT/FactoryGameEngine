@@ -1,5 +1,9 @@
-<Solution>
-  <Project Path="FactoryEditor/FactoryEditor.csproj" />
-  <Project Path="FactoryEngine/FactoryEngine.csproj" />
-  <Project Path="FactorySim/FactorySim.csproj" />
-</Solution>
+<Project>
+
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+</Project>

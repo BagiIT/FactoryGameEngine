@@ -1,8 +1,8 @@
 ﻿using Brutal.Numerics;
 using Brutal.OpenGlApi;
-using FactorySim.Engine.Graphics.OpenGL;
+using FactoryEngine.Graphics.OpenGL;
 
-namespace FactorySim.Engine.Graphics.Rendering;
+namespace FactoryEngine.Graphics.Rendering;
 
 public sealed class GridRenderer : IDisposable
 {

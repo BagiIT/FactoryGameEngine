@@ -1,7 +1,6 @@
 ﻿using Brutal.OpenGlApi;
-using Brutal.StbApi;
 
-namespace FactorySim.Engine.Graphics.OpenGL;
+namespace FactoryEngine.Graphics.OpenGL;
 
 public sealed class Texture2D : IDisposable
 {

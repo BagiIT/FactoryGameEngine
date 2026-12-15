@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace FactoryEngine.Core;
+namespace FactoryEngine;
 
 public static class Time
 {

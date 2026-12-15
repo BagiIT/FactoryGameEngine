@@ -1,6 +1,6 @@
 ﻿using Brutal.Numerics;
 
-namespace FactorySim.Engine.Graphics;
+namespace FactoryEngine.Graphics;
 
 public readonly struct Bounds2D
 {

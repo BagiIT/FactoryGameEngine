@@ -1,4 +1,4 @@
-﻿namespace FactoryEngine.ECS.Systems;
+﻿namespace FactoryEngine;
 
 public interface ISystem
 {

@@ -1,4 +1,4 @@
-﻿namespace FactorySim.Engine.Graphics.Rendering;
+﻿namespace FactoryEngine.Graphics.Rendering.Atlas;
 
 public readonly record struct AtlasEntry
 (

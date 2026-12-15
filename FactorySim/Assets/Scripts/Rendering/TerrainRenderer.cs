@@ -1,10 +1,9 @@
 ﻿using Brutal.Numerics;
-using Brutal.VulkanApi;
-using FactorySim.Game;
-using FactorySim.Game.World;
-using Microsoft.Extensions.Options;
+using FactoryEngine.Graphics;
+using FactoryEngine.Graphics.Rendering;
+using FactoryEngine.Graphics.Rendering.Atlas;
 
-namespace FactorySim.Engine.Graphics.Rendering;
+namespace FactorySim;
 
 internal sealed class TerrainRenderer : IDisposable
 {
@@ -13,72 +12,15 @@ internal sealed class TerrainRenderer : IDisposable
     private readonly TileWorld _world;
     private readonly TextureAtlas<TerrainTextureId> _atlas;
     private readonly Dictionary<ChunkPosition, CachedMesh> _meshes = new();
-    /*private readonly int _sectionSize;
-
-    private List<Section> _sections = new();
-
-    private readonly record struct Section(
-        int MinX,
-        int MaxX,
-        int MinY,
-        int MaxY,
-        SpriteMesh Mesh);*/
-
+    
     public TerrainRenderer(TileWorld world, TextureAtlas<TerrainTextureId> atlas, int? sectionSize = null)
     {
         _world = world;
         _atlas = atlas;
-        /*
-        _sectionSize = sectionSize ?? world.ChunkSize;
-
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(_sectionSize);
-
-        Rebuild();*/
     }
 
     public void Rebuild()
     {
-        /*
-        var sections = new List<Section>();
-
-        try
-        {
-            for (int minY = 0; minY < _world.Height;)
-            {
-                int maxY = minY + Math.Min(_sectionSize, _world.Height - minY);
-
-                for (int minX = 0; minX < _world.Width;)
-                {
-                    int maxX = minX + Math.Min(_sectionSize, _world.Width - minX);
-                    SpriteMesh mesh = BuildSectionMesh(minX, minY, maxX, maxY);
-
-                    sections.Add(new Section(
-                        MinX: minX,
-                        MaxX: maxX,
-                        MinY: minY,
-                        MaxY: maxY,
-                        Mesh: mesh));
-
-                    minX = maxX;
-                }
-
-                minY = maxY;
-            }
-        }
-        catch
-        {
-            foreach (Section section in sections)
-            {
-                section.Mesh.Dispose();
-            }
-
-            throw;
-        }
-        
-        foreach(Section section in _sections)
-            section.Mesh.Dispose();
-
-        _sections = sections;*/
 
         foreach (var cached in _meshes.Values)
         {

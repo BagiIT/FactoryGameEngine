@@ -5,11 +5,28 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <OutputType>Library</OutputType>
+        <RootNamespace>FactoryEngine</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Ahwoo.BRUTAL.Core" />
+        <PackageReference Include="Ahwoo.BRUTAL.Numerics" />
+        <PackageReference Include="Ahwoo.BRUTAL.Glfw" />
+        <PackageReference Include="Ahwoo.BRUTAL.OpenGl" />
+        <PackageReference Include="Ahwoo.BRUTAL.Stb" />
+        <PackageReference Include="Ahwoo.BRUTAL.ShaderC" />
+
+        <PackageReference Include="Ahwoo.BRUTAL.ImGui" />
+        <PackageReference Include="Ahwoo.BRUTAL.ImGui.Backends" />
+        <PackageReference Include="Ahwoo.BRUTAL.ImGui.Native" />
+
+        <PackageReference Include="Ahwoo.BRUTAL.Vulkan" />
+        <PackageReference Include="Ahwoo.BRUTAL.Vulkan.Abstractions" />
+    </ItemGroup>
+
+    <ItemGroup>
       <Folder Include="Assets\" />
-      <Folder Include="Components\" />
       <Folder Include="ECS\" />
       <Folder Include="Graphics\" />
       <Folder Include="Platform\" />

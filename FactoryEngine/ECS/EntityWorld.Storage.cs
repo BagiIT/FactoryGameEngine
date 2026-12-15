@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace FactoryEngine.ECS;
+namespace FactoryEngine;
 
 public sealed partial class EntityWorld
 {

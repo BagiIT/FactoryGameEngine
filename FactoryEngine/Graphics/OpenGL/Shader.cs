@@ -1,7 +1,7 @@
-﻿using Brutal.OpenGlApi;
-using Brutal.Numerics;
+﻿using Brutal.Numerics;
+using Brutal.OpenGlApi;
 
-namespace FactorySim.Engine.Graphics.OpenGL;
+namespace FactoryEngine.Graphics.OpenGL;
 
 public sealed class Shader : IDisposable
 {

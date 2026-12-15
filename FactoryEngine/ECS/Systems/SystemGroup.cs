@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 
-namespace FactoryEngine.ECS.Systems;
+namespace FactoryEngine;
 
 public class SystemGroup
 {
@@ -85,13 +85,17 @@ public class SystemGroup
     {
         Register(new SystemEntry<T>(system));
     }
-    public void Discover<TDefaultGroup>(Assembly assembly)
+    public void Discover<TDefaultGroup>(params Assembly[] assemblies)
         where TDefaultGroup : SystemGroup
     {
-        if (_isUpdating)
+        if (_isUpdating || _initialized)
             throw new InvalidOperationException("Discover systems outside group updates.");
 
-        Type[] candidates = assembly.GetTypes()
+        ArgumentNullException.ThrowIfNull(assemblies);
+        if (assemblies.Length == 0)
+            throw new ArgumentException($"At least one assembly must be supplied.", nameof(assemblies));
+        
+        Type[] candidates = assemblies.Distinct().SelectMany(assembly => assembly.GetTypes())
             .Where(type =>
                 !type.IsAbstract &&
                 !type.IsInterface &&
@@ -107,7 +111,6 @@ public class SystemGroup
             {
                 continue;
             }
-            
             Register(new GroupEntry((SystemGroup)CreateInstance(type)));
         }
 
@@ -135,7 +138,7 @@ public class SystemGroup
             Type entryType = typeof(SystemEntry<>).MakeGenericType(type);
 
             var systemEntry = (IUpdateEntry)Activator.CreateInstance(
-                entryType, new[] { system })!;
+                entryType, new object[] { system })!;
 
             entry.Group.Register(systemEntry);
         }
@@ -215,11 +218,19 @@ public class SystemGroup
             throw new InvalidOperationException($"Shut down groups outside group updates.");
         }
 
-        for (int i = _ordered.Length; i >= 0; i--)
-        {
-            _ordered[i].Destroy(ref state);
+        _isUpdating = true;
 
+        try
+        {
+            for (int i = _ordered.Length - 1; i >= 0; i--)
+            {
+                _ordered[i].Destroy(ref state);
+            }
+        }
+        finally
+        {
             _initialized = false;
+            _isUpdating = false;
         }
     }
     
@@ -237,46 +248,6 @@ public class SystemGroup
         _registered.Add(entry);
         _needsSort = true;
     }
-
-    /*
-    private static object CreateInstance(Type type, object[] services)
-    {
-        ConstructorInfo[] constructors = type.GetConstructors();
-        
-        if(type.IsValueType && constructors.Length == 0)
-            return Activator.CreateInstance(type)!;
-
-        if (constructors.Length != 1)
-            throw new InvalidOperationException( $"{type.Name} must have exactly one public constructor for automatic discovery.");
-
-        ConstructorInfo constructor = constructors[0];
-        ParameterInfo[] parameters = constructor.GetParameters();
-        var arguments = new object[parameters.Length];
-
-        for (int i = 0; i < parameters.Length; i++)
-        {
-            Type parameterType = parameters[i].ParameterType;
-            object? match = null;
-
-            foreach (object service in services)
-            {
-                if(!parameterType.IsInstanceOfType(service))
-                    continue;
-
-                if (match is not null)
-                {
-                    throw new InvalidOperationException(
-                        $"Multiple services match {parameterType.Name} for {type.Name}.");
-                }
-
-                match = service;
-            }
-
-            arguments[i] = match ?? throw new InvalidOperationException(
-                               $"No service for {parameterType.Name} was supplied for {type.Name}.");
-        }
-        return constructor.Invoke(arguments);
-    }*/
 
     private static object CreateInstance(Type type)
     {

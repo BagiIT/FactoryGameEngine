@@ -1,7 +1,6 @@
 ﻿using Brutal.Numerics;
-using Brutal.VulkanApi;
 
-namespace FactorySim.Engine.Graphics;
+namespace FactoryEngine.Graphics;
 
 public sealed class Camera2D
 {

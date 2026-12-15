@@ -1,4 +1,4 @@
-﻿namespace FactoryEngine.ECS.Systems.Groups;
+﻿namespace FactoryEngine;
 
 public sealed class SimulationSystemGroup : SystemGroup
 {
