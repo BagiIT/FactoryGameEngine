@@ -1,155 +1,62 @@
 ﻿using System.Reflection;
 using System.Runtime.Loader;
+using System.Text.Json.Nodes;
 using FactoryEngine;
 
 namespace FactorySim.Editor;
 
 internal sealed class ComponentCatalog
 {
-    public Dictionary<string, Dictionary<string, Type>> Types { get; }
-        = new();
-
+    public Dictionary<string, Dictionary<string, InspectorField?>> Types { get; } = new();
+    public Dictionary<string, JsonObject> Defaults { get; } = new();
     public string Status { get; private set; } = "";
 
     public void Scan(string root)
     {
         Types.Clear();
-
-        var context = new AssemblyLoadContext(
-            "Prefab inspection",
-            isCollectible: true);
-
+        Defaults.Clear();
+        var context = new AssemblyLoadContext("Inspection", isCollectible: true);
         try
         {
-            Assembly engine = typeof(IComponentData).Assembly;
-
-            context.Resolving += (_, name) =>
-                name.Name == engine.GetName().Name
-                    ? engine
-                    : null;
-
-            string project = Directory
-                .GetFiles(root, "*.csproj")
-                .Single();
-
-            string file =
-                Path.GetFileNameWithoutExtension(project) + ".dll";
-
-            string? dll = new[] { "Debug", "Release" }
-                .Select(configuration => Path.Combine(
-                    root,
-                    "bin",
-                    configuration,
-                    "net10.0",
-                    file))
-                .Where(File.Exists)
-                .OrderByDescending(File.GetLastWriteTimeUtc)
-                .FirstOrDefault();
-
-            if (dll == null)
-            {
-                Status = $"Build {file} and click Rescan.";
-                return;
-            }
+            var engine = typeof(IComponentData).Assembly;
+            context.Resolving += (_, name) => name.Name == engine.GetName().Name ? engine : null;
+            var project = Directory.GetFiles(root, "*.csproj").Single();
+            var file = Path.GetFileNameWithoutExtension(project) + ".dll";
+            var dll = new[] { "Debug", "Release" }
+                .Select(c => Path.Combine(root, "bin", c, "net10.0", file))
+                .Where(File.Exists).OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+            if (dll == null) { Status = $"Build {file} and rescan."; return; }
 
             using var stream = File.OpenRead(dll);
+            var game = context.LoadFromStream(stream);
+            var groups = engine.GetExportedTypes().Concat(game.GetExportedTypes())
+                .Where(t => t.IsValueType && !t.ContainsGenericParameters &&
+                            typeof(IComponentData).IsAssignableFrom(t))
+                .GroupBy(t => t.Name).OrderBy(g => g.Key);
 
-            Assembly game = context.LoadFromStream(stream);
-
-            Console.WriteLine("========== COMPONENT DISCOVERY ==========");
-
-            int engineCount = ScanAssembly(engine);
-            int gameCount = ScanAssembly(game);
-
-            Status =
-                $"{Types.Count} components | " +
-                $"Engine: {engineCount} | Game: {gameCount}";
-
-            Console.WriteLine(Status);
-            Console.WriteLine("=========================================");
-        }
-        catch (Exception exception)
-        {
-            Types.Clear();
-
-            Status = "Discovery failed. See console.";
-
-            Console.Error.WriteLine(exception);
-        }
-        finally
-        {
-            context.Unload();
-        }
-    }
-
-    private int ScanAssembly(Assembly assembly)
-    {
-        int count = 0;
-
-        Console.WriteLine($"Scanning {assembly.GetName().Name}");
-
-        foreach (Type type in assembly.GetExportedTypes())
-        {
-            if (!type.IsValueType)
-                continue;
-
-            if (type.IsEnum)
-                continue;
-
-            if (type.ContainsGenericParameters)
-                continue;
-
-            if (!typeof(IComponentData).IsAssignableFrom(type))
-                continue;
-
-            if (Types.ContainsKey(type.Name))
+            foreach (var group in groups)
             {
-                Console.WriteLine(
-                    $"[Skipped] Duplicate component name: {type.FullName}");
-
-                continue;
-            }
-
-            var fields = new Dictionary<string, Type>();
-
-            FieldInfo[] componentFields = type.GetFields(
-                BindingFlags.Public |
-                BindingFlags.Instance);
-
-            foreach (FieldInfo field in componentFields)
-            {
-                if (field.IsInitOnly)
-                    continue;
-
-                if (!IsSupportedField(field.FieldType))
+                if (group.Count() != 1)
                 {
-                    Console.WriteLine(
-                        $"  [Unsupported field] " +
-                        $"{type.Name}.{field.Name} " +
-                        $"({field.FieldType.Name})");
-
+                    Console.WriteLine($"Skipping ambiguous name {group.Key}");
                     continue;
                 }
 
-                fields.Add(field.Name, field.FieldType);
+                var type = group.Single();
+                var fields = PrefabSerialization.GetFields(type).ToDictionary(field => field.Name,
+                    field => (InspectorField)new InspectorField(field));
+                Types.Add(type.Name, fields);
+                Defaults.Add(type.Name,PrefabSerialization.CreateComponentData(type));
             }
-
-            Types.Add(type.Name, fields);
-
-            Console.WriteLine(
-                $"[Registered] {type.FullName} " +
-                $"({fields.Count} editable fields)");
-
-            count++;
+            Status = $"{Types.Count} components from {Path.GetRelativePath(root, dll)}";
         }
-
-        return count;
-    }
-
-    private static bool IsSupportedField(Type type)
-    {
-        return type == typeof(float)
-            || type == typeof(int)
-            || type == typeof(bool);
+        catch (Exception ex)
+        {
+            Types.Clear();
+            Defaults.Clear();
+            Status = "Discovery failed. See console.";
+            Console.Error.WriteLine(ex);
+        }
+        finally { context.Unload(); }
     }
 }

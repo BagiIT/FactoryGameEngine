@@ -1,4 +1,5 @@
-﻿using FactoryEngine;
+﻿using System.Runtime.InteropServices.ComTypes;
+using FactoryEngine;
 
 namespace FactorySim;
 
@@ -10,6 +11,7 @@ public enum ConstructionAction
     FillChunk
 }
 
+[System.Serializable]
 public struct BuildRequest
 {
     public ConstructionAction Action { get; }

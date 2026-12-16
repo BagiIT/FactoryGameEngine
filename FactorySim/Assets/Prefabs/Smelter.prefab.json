@@ -1,5 +1,22 @@
 {
   "Id": "7547a3ac-66cf-468e-9057-0cb7606a2cb9",
   "Name": "Smelter",
-  "Components": []
+  "Components": [
+    {
+      "Type": "SmelterState",
+      "Data": {
+        "ProcessingTime": 0.1,
+        "InventoryCapacity": 1,
+        "Tier": 1,
+        "Enabled": false,
+        "PowerConsumption": 0,
+        "ElapsedSeconds": 0,
+        "InternalCounter": 0
+      }
+    },
+    {
+      "Type": "BuildRequests",
+      "Data": {}
+    }
+  ]
 }
