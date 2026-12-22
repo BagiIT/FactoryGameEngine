@@ -17,6 +17,10 @@
     {
       "Type": "BuildRequests",
       "Data": {}
+    },
+    {
+      "Type": "CameraComponent",
+      "Data": {}
     }
   ]
 }

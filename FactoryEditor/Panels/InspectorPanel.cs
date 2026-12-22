@@ -1,7 +1,6 @@
 ﻿using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Windows.Forms;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using FactoryEngine;
@@ -57,9 +56,7 @@ internal sealed class InspectorPanel : IEditorPanel
             ImGui.SameLine();
             if (ImGui.Button("Reload"u8))
             {
-                if (!draft.Dirty || MessageBox.Show("Discard local changes?", "Reload",
-                    MessageBoxButtons.YesNo) == DialogResult.Yes)
-                    context.Execute(() => context.Selected = project.Prefabs.Open(draft.Path, true));
+                context.Execute(context.ReloadSelected);
                 return;
             }
         }

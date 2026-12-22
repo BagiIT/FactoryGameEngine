@@ -49,21 +49,19 @@ internal sealed class EditorApplication
                     _context.Open(initialFolder));
             }
 
-            while (true)
+            bool quit = false;
+            while (!quit)
             {
                 window.PollEvents();
-
                 if (window.ShouldClose)
                 {
-                    bool quit = false;
-
+                    handle.ShouldClose = false;
+                    
                     _context.Execute(() =>
-                        quit = _context.Close());
+                        _context.Close(()=>quit = true));
 
                     if (quit)
                         break;
-
-                    handle.ShouldClose = false;
                 }
 
                 if (window.FramebufferWidth <= 0 ||
@@ -84,6 +82,8 @@ internal sealed class EditorApplication
                 DrawMenu();
 
                 DrawPanels();
+                
+                _context.DrawDialogs();
 
                 ImGui.Render();
 
