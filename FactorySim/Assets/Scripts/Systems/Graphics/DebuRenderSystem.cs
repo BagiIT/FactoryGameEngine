@@ -10,6 +10,7 @@ public class DebuRenderSystem : ISystem
     private struct DebugRenderSettings : IComponentData
     {
         public bool WireframeEnabled;
+        public bool LogPeformaceEnabled;
     }
 
     private EntityId _settingsEntity;

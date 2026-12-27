@@ -23,6 +23,8 @@ public sealed partial class EntityWorld
         };
     }
 
+    public Entity CreateEntity() => new Entity(Create());
+
     public EntityId Create()
     {
         RequireNoActiveQuery();

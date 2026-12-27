@@ -116,7 +116,8 @@ public class SystemGroup
 
         foreach (Type type in candidates)
         {
-            if (!typeof(ISystem).IsAssignableFrom(type) ||
+            if (_indices.ContainsKey(type) ||
+                !typeof(ISystem).IsAssignableFrom(type) ||
                 typeof(SystemGroup).IsAssignableFrom(type))
             {
                 continue;

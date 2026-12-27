@@ -1,4 +1,5 @@
 ﻿using Brutal.GlfwApi;
+using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using FactoryEngine;
 using FactoryEngine.Components;
@@ -26,11 +27,18 @@ public partial struct ConstructionInpuSystem : ISystem
         else if (Input.WasKeyPressed(GlfwKey.F2))
             _selectedBlock = BlockId.Crafter;
         
-        bool place = pstate.Value == (byte)PlayerStates.Building &&
-                     Input.IsMouseButtonHeld(GlfwMouseButton.Left);
+        bool mouseAvailable =
+            !ImGui.GetIO().WantCaptureMouse;
 
-        bool remove = pstate.Value == (byte)PlayerStates.Removing &&
-                      Input.WasMouseButtonPressed(GlfwMouseButton.Left);
+        bool place =
+            mouseAvailable &&
+            pstate.Value == (byte)PlayerStates.Building &&
+            Input.IsMouseButtonHeld(GlfwMouseButton.Left);
+
+        bool remove =
+            mouseAvailable &&
+            pstate.Value == (byte)PlayerStates.Removing &&
+            Input.WasMouseButtonPressed(GlfwMouseButton.Left);
 
         bool fillChunk = Input.WasKeyPressed(GlfwKey.F6);
         bool fillWorld = Input.WasKeyPressed(GlfwKey.F7);
@@ -77,9 +85,9 @@ public partial struct ConstructionInpuSystem : ISystem
             }
         }
         if (fillWorld)
-            pending.Enqueue(new BuildRequest(ConstructionAction.FillWorld));
+            pending.Enqueue(new BuildRequest(ConstructionAction.FillWorld, block: _selectedBlock));
 
         if (fillChunk)
-            pending.Enqueue(new BuildRequest(ConstructionAction.FillChunk));
+            pending.Enqueue(new BuildRequest(ConstructionAction.FillChunk, block: _selectedBlock));
     }
 }

@@ -3,24 +3,47 @@
   "Name": "Smelter",
   "Components": [
     {
+      "Type": "PlacedBlock",
+      "Data": {
+        "Id": "Smelter",
+        "Width": 1,
+        "Height": 1
+      }
+    },
+    {
+      "Type": "GridPosition",
+      "Data": {}
+    },
+    {
+      "Type": "Transform2D",
+      "Data": {}
+    },
+    {
+      "Type": "BuildingSprite",
+      "Data": {
+        "Texture": "Smelter"
+      }
+    },
+    {
       "Type": "SmelterState",
       "Data": {
-        "ProcessingTime": 0.1,
-        "InventoryCapacity": 1,
+        "ProcessingTime": 5,
+        "InventoryCapacity": 20,
         "Tier": 1,
-        "Enabled": false,
+        "Enabled": true,
         "PowerConsumption": 0,
         "ElapsedSeconds": 0,
         "InternalCounter": 0
       }
     },
     {
-      "Type": "BuildRequests",
-      "Data": {}
-    },
-    {
-      "Type": "CameraComponent",
-      "Data": {}
+      "Type": "Recipes",
+      "Data": {
+        "RecipeIds": [
+          1
+        ],
+        "Unlocked": 1
+      }
     }
   ]
 }

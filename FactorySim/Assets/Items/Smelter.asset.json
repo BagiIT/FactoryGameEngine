@@ -1,0 +1,11 @@
+{
+  "Id": "11b50c73-3bfd-45e2-a7f3-000000000003",
+  "Name": "Smelter",
+  "Type": "item",
+  "Data": {
+    "ItemId": 3,
+    "MaxStack": 50,
+    "PlacePrefab": "7547a3ac-66cf-468e-9057-0cb7606a2cb9",
+    "Icon": "Textures/furnace_front.png"
+  }
+}

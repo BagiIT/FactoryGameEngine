@@ -13,6 +13,14 @@ public enum BuildingTextureId : uint
     Crafter
 }
 
+public enum ItemTextureId : uint
+{
+    IronOre,
+    IronPlate,
+    Smelter,
+    Crafter,
+}
+
 
 public static class TextureRegistry
 {

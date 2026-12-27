@@ -23,9 +23,10 @@ public partial struct SmelterSystem : ISystem
             smelter.ValueRW.ElapsedSeconds += state.DeltaTime;
         }
         
+        /*
         double elapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         
         if(Time.FrameCount % 120 == 0)
-            Console.WriteLine($"Smelter update took : {elapsedMs:F2} ms");
+            Console.WriteLine($"Smelter update took : {elapsedMs:F2} ms");*/
     }
 }

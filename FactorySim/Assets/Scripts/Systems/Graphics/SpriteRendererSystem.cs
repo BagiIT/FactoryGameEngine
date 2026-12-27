@@ -1,4 +1,5 @@
-﻿using FactoryEngine;
+﻿using Brutal.Numerics;
+using FactoryEngine;
 using FactoryEngine.Components;
 using FactoryEngine.Graphics.Rendering;
 
@@ -40,10 +41,33 @@ public readonly partial struct SpriteRendererSystem : ISystem
                 if (entity.IsNone || !_submitted.Add(entity))
                     continue;
 
-                if (!state.World.TryGet<Transform2D>(entity, out var transform) ||
-                    !state.World.TryGet<SpriteRenderer>(entity, out var sprite))
+                if (!state.World.TryGet<Transform2D>(
+                        entity, out var transform))
                 {
                     continue;
+                }
+
+                if (!state.World.TryGet<SpriteRenderer>(
+                        entity, out var sprite))
+                {
+                    if (!state.World.TryGet<BuildingSprite>(
+                            entity, out var visual) ||
+                        !state.World.TryGet<PlacedBlock>(
+                            entity, out var block))
+                    {
+                        continue;
+                    }
+
+                    sprite = new SpriteRenderer
+                    {
+                        Region = graphics.GetBuildingRegion(visual.Texture),
+
+                        Size = new float2(
+                            block.Width,
+                            block.Height),
+
+                        Tint = float4.One
+                    };
                 }
 
                 var position = transform.Position;

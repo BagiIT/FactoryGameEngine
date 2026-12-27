@@ -1,7 +1,7 @@
 ﻿using FactoryEngine;
 
 namespace FactorySim;
-
+/*
 public sealed class BlockDefinition
 {
     public BuildingTextureId Texture { get; }
@@ -36,4 +36,13 @@ public static class BlockDefinitions
     };
 
     public static BlockDefinition Get(BlockId id) => Definitions[id];
+}*/
+
+
+public struct BlockDefinition : IComponentData
+{
+    public BlockId Id;
+    public BuildingTextureId TextureId;
+    [Range(1, 128)] public int Width;
+    [Range(1, 128)] public int Height;
 }

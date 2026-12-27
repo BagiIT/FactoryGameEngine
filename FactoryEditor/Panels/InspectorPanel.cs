@@ -18,6 +18,7 @@ internal sealed class InspectorPanel : IEditorPanel
     private PrefabDraft? _draft;
     private JsonObject? _root;
     private ImInputString _text = new(1);
+    private DefinitionFields _fields = new();
 
     private void EditJson(PrefabDraft draft)
     {
@@ -31,7 +32,7 @@ internal sealed class InspectorPanel : IEditorPanel
         if (context.Selected is not { } draft || context.Project is not { } project)
         {
             _draft = null;
-            ImGui.Text("Select a prefab."u8);
+            ImGui.Text("Select a prefab or definition."u8);
             return;
         }
         if (_project != project)
@@ -42,9 +43,19 @@ internal sealed class InspectorPanel : IEditorPanel
         if (_draft != draft)
         {
             _draft = draft;
+
+            _fields = new DefinitionFields();
+
             _search.Clear();
-            try { _root = draft.Parse(); }
-            catch (Exception) { EditJson(draft); }
+
+            try
+            {
+                _root = draft.Parse();
+            }
+            catch (Exception)
+            {
+                EditJson(draft);
+            }
         }
         ImGui.Text(Path.GetRelativePath(project.Root, draft.Path));
         ImGui.Text(draft.Dirty ? "Unsaved changes" : "Saved");
@@ -60,7 +71,12 @@ internal sealed class InspectorPanel : IEditorPanel
                 return;
             }
         }
-        if (ImGui.Button("Rescan"u8)) _catalog.Scan(project.Root);
+        if (ImGui.Button("Rescan"u8))
+        {
+            _catalog.Scan(project.Root);
+
+            _fields = new DefinitionFields();
+        }
         ImGui.Text(_catalog.Status);
         ImGui.PushID(draft.Path);
         if (_root == null)
@@ -70,10 +86,26 @@ internal sealed class InspectorPanel : IEditorPanel
             else if (ImGui.InputTextMultiline("##json"u8, _text, new float2(-1, -1)))
                 draft.Text = _text.ToString();
         }
-        else if (ImGui.Button("Edit JSON"u8)) EditJson(draft);
+        else if (ImGui.Button("Edit JSON"u8))
+        {
+            EditJson(draft);
+        }
+        else if (draft.IsDefinition)
+        {
+            bool changed = _fields.Draw(
+                context,
+                _root,
+                _catalog);
+
+            if (changed)
+            {
+                draft.Text = _root.ToJsonString(Options);
+            }
+        }
         else
         {
             ImGui.SameLine();
+
             var components = _root["Components"]!.AsArray();
             bool changed = false;
             if (ImGui.Button("Add Missing Fields"u8))

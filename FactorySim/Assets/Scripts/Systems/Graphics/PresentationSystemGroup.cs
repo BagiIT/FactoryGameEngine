@@ -46,15 +46,6 @@ internal sealed class PresentationSystemGroup : SystemGroup
                 renderer.End();
             }
         }
-        if (Time.FrameCount % 120 == 0)
-        {
-            Console.WriteLine(
-                $"FPS: {Time.FPS} |" +
-                $"Frame: {state.DeltaTime * 1000f:F2} ms |" +
-                $"Quads: {renderer.QuadCount:N0} | " +
-                $"Draw calls: {renderer.DrawCalls:N0} | "+
-                $"Entity count: {state.World.EntityCount}");
-        }
 
         graphics.DrawGrid(projection);
         DrawPlayerState(ref state);

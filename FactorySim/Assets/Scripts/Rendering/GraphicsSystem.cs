@@ -14,6 +14,10 @@ public sealed class GraphicsSystem : SystemBase
 {
     private TextureAtlas<TerrainTextureId>? _terrainAtls;
     private TextureAtlas<BuildingTextureId>? _buildingAtls;
+    private TextureAtlas<uint>? _itemAtls;
+
+    private readonly Dictionary<uint, TextureRegion> _icons = new();
+    
     
     private TerrainRenderer? _terrain;
     private GridRenderer? _grid;
@@ -50,39 +54,15 @@ public sealed class GraphicsSystem : SystemBase
 
             InitializeBuildings(assetRoot);
 
+            var definitions = state.GetSystem<SimulationSystemGroup, DefinitionSystem>();
+            
+            InitializeItems(assetRoot, definitions);
+
             InitializeGrid();
 
             _debugRenderer = new DebugRenderer();
 
             LogOpenGlRenderer();
-            
-            /*
-            var terrainBuilder = new TextureAtlasBuilder<TerrainTextureId>();
-            foreach (var (id, path) in TextureRegistry.Terrain)
-            {
-                terrainBuilder.Add(id, Path.Combine(assetRoot, path));
-            }
-
-            _terrainAtls = terrainBuilder.Build();
-            _terrain = new TerrainRenderer(Tiles, _terrainAtls);
-
-            var buildingBuidler = new TextureAtlasBuilder<BuildingTextureId>();
-            foreach (var (id, path) in TextureRegistry.Buildings)
-            {
-                buildingBuidler.Add(id, Path.Combine(assetRoot, path));
-            }
-
-            _buildingAtls = buildingBuidler.Build();
-            BuildingRegion = _buildingAtls.GetRegion(BuildingTextureId.Smelter);
-
-            _grid = new GridRenderer(Tiles.Width, Tiles.Height, Tiles.ChunkSize)
-            {
-                Origin = new float2(Tiles.MinX,Tiles.MinY)
-            };
-
-            _debugRenderer = new DebugRenderer();
-            
-            LogOpenGlRenderer();*/
         }
         catch
         {
@@ -124,6 +104,38 @@ public sealed class GraphicsSystem : SystemBase
         _terrain = new TerrainRenderer(Tiles, _terrainAtls);
     }
 
+    private void InitializeItems(string assetRoot, DefinitionSystem definitions)
+    {
+        var builder = new TextureAtlasBuilder<uint>();
+        var loaded = new List<uint>();
+        foreach (var item in definitions.Assets.GetAll<ItemDefinition>())
+        {
+            if(string.IsNullOrWhiteSpace(item.Icon))
+                continue;
+
+            string path = Path.Combine(assetRoot, item.Icon);
+
+            try
+            {
+                builder.Add(item.ItemId, path);
+                loaded.Add(item.ItemId);
+            }
+            catch (IOException e)
+            {
+                Console.Error.WriteLine($"Icon for {item.Name}: {e.Message}");
+            }
+        }
+        if(loaded.Count == 0)
+            return;
+        
+        _itemAtls = builder.Build();
+
+        foreach (var id in loaded)
+        {
+            _icons.Add(id,_itemAtls.GetRegion(id));
+        }
+    }
+
     public override void OnUpdate(ref SystemState state)
     {
         _terrain!.Draw(Renderer, VisibleBounds);
@@ -131,6 +143,11 @@ public sealed class GraphicsSystem : SystemBase
 
     public override void OnDestroy(ref SystemState state)
     {
+        _icons.Clear();
+        
+        _itemAtls?.Dispose();
+        _itemAtls = null;
+        
         _grid?.Dispose();
         _grid = null;
         
@@ -175,4 +192,13 @@ public sealed class GraphicsSystem : SystemBase
     {
         return _buildingAtls.GetRegion(texture);
     }
+    
+    public bool TryGetItemIcon(
+        uint itemId,
+        out TextureRegion region)
+    {
+        return _icons.TryGetValue(itemId, out region);
+    }
+    
+    
 }

@@ -9,292 +9,213 @@ namespace FactorySim;
 [UpdateBefore(typeof(SmelterSystem))]
 public sealed class ConstructionSystem : SystemBase
 {
-    private const int SmelterSize = 1;
-
     private  EntityWorld _entities = null;
-    private  TileWorld _tiles = null;
+    private TileWorld _tiles = null;
+    private PrefabRegistry _prefabs = null!;
     
-    private readonly HashSet<(int X, int Y)> _debugFilledChunks = new();
+    private readonly HashSet<ChunkPosition> _debugFilledChunks = new();
 
     public override void OnCreate(ref SystemState state)
     {
         _entities = state.World;
 
+        _prefabs = state.RootSystems.Get<PrefabBakingSystem>().Registry;
+
         if (!SystemAPI.TryGetSingleton<TileMap>(ref state, out var map))
             throw new InvalidOperationException("Create one TileMap before starting construction.");
 
         _tiles = map.World;
+        _debugFilledChunks.Clear();
     }
 
     public override void OnUpdate(ref SystemState state)
     {
         if(!SystemAPI.TryGetSingleton<BuildRequests>(ref state, out var requests) || requests.Pending.Count == 0)
             return;
-
-        var graphics = state.GetSystem<PresentationSystemGroup, GraphicsSystem>();
         
         while (requests.Pending.TryDequeue(out var request))
         {
+            if (request.Action == ConstructionAction.Remove)
+            {
+                TryRemoveBlock(request.X, request.Y);
+                continue;
+            }
+
+            if (!TryResolve(request.Block, out var prefab, out var block))
+            {
+                continue;
+            }
+            
             switch (request.Action)
             {
                 case ConstructionAction.Place:
                 {
-                    var definition = BlockDefinitions.Get(request.Block);
-                    var region = graphics.GetBuildingRegion(definition.Texture);
-                    TryPlaceBlock(request.X, request.Y,request.Block, region);
+                    TryPlaceBlock(request.X, request.Y,prefab,block);
                     break;
                 }
-                case ConstructionAction.Remove:
-                    TryRemoveBlock(request.X, request.Y);
-                    break;
                 case ConstructionAction.FillWorld:
                 case ConstructionAction.FillChunk:
                 {
-                    var definition = BlockDefinitions.Get(BlockId.Smelter);
-                    var region = graphics.GetBuildingRegion(definition.Texture);
-
-                    if (request.Action == ConstructionAction.FillWorld)
-                        DebugFillWorldWithSmelters(region);
-                    else
-                        DebugFillNextChunkWithSmelters(region, definition.Width, definition.Height);
-
+                    DebugFill(prefab, block, request.Action == ConstructionAction.FillChunk);
                     break;
                 }
             }
         }
     }
-    
-    private void DebugFillWorldWithSmelters(TextureRegion smelterRegion)
+
+    private bool TryResolve(BlockId id, out Entity prefab, out PlacedBlock block)
     {
-        int placed = 0;
-        int size = _tiles.ChunkSize;
+        prefab = Entity.None;
+        block = default;
 
-        foreach (var (position,_) in _tiles.LoadedChunks)
+        if (id == BlockId.None)
+            return false;
+
+        foreach (var template in _prefabs.Templates.Values)
         {
-            int worldX = position.X * size;
-            int worldY = position.Y * size;
-            
-            for (int localY = 0; localY < size; localY++)
-            {
-                for (int localX = 0; localX < size; localX++)
-                {
-                    if (TryPlaceSmelter(worldX+localX, worldY+localY, smelterRegion))
-                        placed++;
-                }
-            }
-        }
-
-        
-
-        Console.WriteLine($"Debug fill placed {placed} smelters.");
-    }
-    private void DebugFillNextChunkWithSmelters(
-        TextureRegion smelterRegion,
-        int footprintWidth,
-        int footprintHeight)
-    {
-        int size = _tiles.ChunkSize;
-
-        foreach (var (position, _) in _tiles.LoadedChunks)
-        {
-            var chunk = (position.X, position.Y);
-
-            if (_debugFilledChunks.Contains(chunk))
+            if (!_entities.TryGet<PlacedBlock>(template.Id, out var candidate) || candidate.Id != id)
                 continue;
 
-            int worldX = position.X * size;
-            int worldY = position.Y * size;
-            int placed = 0;
+            if (!prefab.IsNone || candidate.Width <= 0 || candidate.Height <= 0 ||
+                !_entities.TryGet<GridPosition>(template.Id, out _))
+                return false;
 
-            for (int localY = 0; localY <= size - footprintHeight; localY++)
-            {
-                for (int localX = 0; localX <= size - footprintWidth; localX++)
-                {
-                    if (TryPlaceSmelter(worldX + localX, worldY + localY, smelterRegion))
-                        placed++;
-                }
-            }
-
-            _debugFilledChunks.Add(chunk);
-            Console.WriteLine($"Chunk ({chunk.X}, {chunk.Y}): placed {placed} smelters.");
-            return;
+            prefab = template;
+            block = candidate;
         }
 
-        Console.WriteLine("All loaded chunks have been processed.");
+        return !prefab.IsNone;
     }
 
-    public bool CanPlaceSmelter(int x, int y)
+    private void SetFootprint(int x, int y, PlacedBlock block, uint occupant)
     {
-        if (x > int.MaxValue - (SmelterSize -1) || y > int.MaxValue - (SmelterSize -1))
+        for (int dy = 0; dy < block.Height; dy++)
         {
-            return false;
-        }
-
-        for (int offsetY = 0; offsetY < SmelterSize; offsetY++)
-        {
-            for (int offsetX = 0; offsetX < SmelterSize; offsetX++)
+            for (int dx = 0; dx < block.Width; dx++)
             {
-                if (!_tiles.TryGetTile(x + offsetX, y + offsetY, out var tile) || tile.OccupantId != 0)
-                    return false;
-            }
-        }
-
-        return true;
-    }
-
-    public bool TryPlaceSmelter(int x, int y, TextureRegion region)
-    {
-        return TryPlaceBlock(x, y, BlockId.Smelter, region);
-        if (!CanPlaceSmelter(x, y))
-            return false;
-
-        var anchor = new GridPosition { X = x, Y = y};
-        EntityId entity = _entities.Create();
-
-        try
-        {
-            _entities.Set(entity, anchor);
-            _entities.Set(entity, new SmelterState());
-            _entities.Set(entity, new Transform2D { Position = new float2(x, y), Size = new float3(SmelterSize) });
-            _entities.Set(entity, new SpriteRenderer
-            {
-                Region = region,
-                Size = new float2(SmelterSize, SmelterSize),
-                Tint = float4.One
-            });
-        }
-        catch
-        {
-            _entities.Destroy(entity);
-            throw;
-        }
-
-        SetFootprint(anchor, entity);
-        return true;
-    }
-
-    public bool TryRemove(int x, int y)
-    {
-        if (!_tiles.TryGetTile(x, y, out var tile))
-            return false;
-        
-        var entity = new EntityId(tile.OccupantId);
-        
-        if (entity.IsNone || !_entities.TryGet<SmelterState>(entity, out _) ||
-            !_entities.TryGet<GridPosition>(entity, out var anchor))
-        {
-            return false;
-        }
-
-        if (!_entities.Destroy(entity))
-            return false;
-
-        SetFootprint(anchor, EntityId.None);
-        return true;
-    }
-
-    private void SetFootprint(GridPosition anchor, EntityId entity)
-    {
-        for (int offsetY = 0; offsetY < SmelterSize; offsetY++)
-        {
-            for (int offsetX = 0; offsetX < SmelterSize; offsetX++)
-            {
-                _tiles.SetOccupantId(anchor.X + offsetX,anchor.Y+offsetY,entity.Value);
+                _tiles.SetOccupantId(
+                    x + dx,
+                    y + dy,
+                    occupant);
             }
         }
     }
 
-    public bool TryPlaceBlock(int x, int y, BlockId id, TextureRegion region)
+    public bool TryPlaceBlock(int x, int y, Entity prefab, PlacedBlock block)
     {
-        BlockDefinition definition = BlockDefinitions.Get(id);
-
-        if (x > int.MaxValue - (definition.Width - 1) || y > int.MaxValue - (definition.Height - 1))
-        {
+        if (!Matches(x, y, block, 0))
             return false;
-        }
 
-        for (int dy = 0; dy < definition.Height; dy++)
+        EntityId id = _entities.Instantiate(prefab).Id;
+
+        ref var pos = ref _entities.GetRef<GridPosition>(id);
+        pos.X = x;
+        pos.Y = y;
+
+        if (_entities.TryGet<Transform2D>(id, out _))
         {
-            for (int dx = 0; dx < definition.Width; dx++)
-            {
-                if (!_tiles.TryGetTile(x + dx, y + dy, out var tile) || tile.OccupantId != 0)
-                    return false;
-            }
+            _entities.GetRef<Transform2D>(id).Position = new float2(x, y);
         }
 
-        EntityId entity = _entities.Create();
-        try
-        {
-            _entities.Set(entity, new PlacedBlock
-            {
-                Id = id,
-                Width = definition.Width,
-                Height =  definition.Height,
-            });
-            
-            _entities.Set(entity, new GridPosition
-            {
-                X = x,
-                Y = y
-            });
-            _entities.Set(entity,new Transform2D{Position = new float2(x,y), Size = new float3(definition.Width,definition.Height,1f)});
-            
-            _entities.Set(entity, new SpriteRenderer
-            {
-                Region = region,
-                Size = new float2(definition.Width,definition.Height),
-                Tint = float4.One
-            });
-
-            definition.AddComponents(_entities, entity);
-        }
-        catch (Exception e)
-        {
-            _entities.Destroy(entity);
-            throw;
-        }
-
-        for (int dy = 0; dy < definition.Height; dy++)
-        {
-            for (int dx = 0; dx < definition.Width; dx++)
-            {
-                _tiles.SetOccupantId(x+dx,y+dy, entity.Value);
-            }
-        }
-
+        SetFootprint(x, y, block, id.Value);
         return true;
     }
 
     public bool TryRemoveBlock(int x, int y)
     {
-        if (!_tiles.TryGetTile(x, y, out var clickedTile) || clickedTile.OccupantId == 0)
+        if (!_tiles.TryGetTile(x, y, out var tile) || tile.OccupantId == 0)
             return false;
 
-        var entity = new EntityId(clickedTile.OccupantId);
-        if (!_entities.TryGet<PlacedBlock>(entity, out var block) ||
-            !_entities.TryGet<GridPosition>(entity, out var anchor))
+        var id = new EntityId(tile.OccupantId);
+        
+        if (!_entities.TryGet<PlacedBlock>(id, out var block) ||
+            !_entities.TryGet<GridPosition>(id, out var anchor)||
+            _entities.TryGet<PrefabTag>(id, out _))
             return false;
-
-        for (int dy = 0; dy < block.Height; dy++)
+        
+        if ((long)x - anchor.X < 0 ||
+            (long)x - anchor.X >= block.Width ||
+            (long)y - anchor.Y < 0 ||
+            (long)y - anchor.Y >= block.Height)
         {
-            for (int dx = 0; dx < block.Width; dx++)
-            {
-                if (!_tiles.TryGetTile(anchor.X + dx, anchor.Y + dy, out var tile) || tile.OccupantId != entity.Value)
-                    return false;
-            }
+            return false;
+        }
+        
+
+        if (!Matches(anchor.X, anchor.Y, block, id.Value))
+        {
+            return false;
         }
 
-        if (!_entities.Destroy(entity))
+        if (!_entities.Destroy(id))
+            return false;
+
+        SetFootprint(anchor.X, anchor.Y, block, 0);
+
+        return true;
+    }
+
+    private bool Matches(int x, int y, PlacedBlock block, uint expected)
+    {
+        if (block.Width <= 0 || block.Height <= 0 || (long)x + block.Width > _tiles.MaxXExclusive ||
+            (long)y + block.Height > _tiles.MaxYExclusive)
             return false;
 
         for (int dy = 0; dy < block.Height; dy++)
         {
             for (int dx = 0; dx < block.Width; dx++)
             {
-                _tiles.SetOccupantId(anchor.X + dx, anchor.Y + dy, 0);
+                if (!_tiles.TryGetTile(
+                        x + dx,
+                        y + dy,
+                        out var tile) ||
+                    tile.OccupantId != expected)
+                {
+                    return false;
+                }
             }
         }
 
         return true;
+    }
+
+    private void DebugFill(Entity prefab, PlacedBlock block, bool oneChunk)
+    {
+        int size = _tiles.ChunkSize;
+        int placed = 0;
+
+        int maxX = oneChunk ? size - block.Width : size - 1;
+        
+        int maxY = oneChunk ? size - block.Height : size - 1;
+        
+        if(maxX < 0 || maxY < 0)
+            return;
+        
+        foreach (var (pos, _) in _tiles.LoadedChunks)
+        {
+            if (oneChunk && !_debugFilledChunks.Add(pos))
+                continue;
+
+            for (int y = 0; y <= maxY; y++)
+            {
+                for (int x = 0; x <= maxX; x++)
+                {
+                    if (TryPlaceBlock(
+                            pos.X * size + x,
+                            pos.Y * size + y,
+                            prefab,
+                            block))
+                    {
+                        placed++;
+                    }
+                }
+            }
+
+            if (oneChunk)
+                break;
+        }
+
+        Console.WriteLine(
+            $"Placed {placed:N0} instances of {block.Id}.");
     }
 }

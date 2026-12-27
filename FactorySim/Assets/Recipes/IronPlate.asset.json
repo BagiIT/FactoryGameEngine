@@ -1,0 +1,21 @@
+﻿{
+  "Id": "21b50c73-3bfd-45e2-a7f3-000000000001",
+  "Name": "SmeltIron",
+  "Type": "recipe",
+  "Data": {
+    "RecipeId": 1,
+    "Seconds": 3,
+    "Inputs": [
+      {
+        "ItemId": 1,
+        "Amount": 2
+      }
+    ],
+    "Outputs": [
+      {
+        "ItemId": 2,
+        "Amount": 1
+      }
+    ]
+  }
+}

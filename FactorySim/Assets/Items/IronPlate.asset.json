@@ -1,0 +1,10 @@
+{
+  "Id": "11b50c73-3bfd-45e2-a7f3-000000000002",
+  "Name": "IronPlate",
+  "Type": "item",
+  "Data": {
+    "ItemId": 2,
+    "MaxStack": 100,
+    "Icon": "Textures/iron_ingot.png"
+  }
+}

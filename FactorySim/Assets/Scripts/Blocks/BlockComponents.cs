@@ -9,6 +9,11 @@ public struct PlacedBlock : IComponentData
     public int Height;
 }
 
+public struct BuildingSprite : IComponentData
+{
+    public BuildingTextureId Texture;
+}
+
 public struct ConveyorTag : IComponentData { }
 public struct CraftingStationTag : IComponentData { }
 public struct TreeTag : IComponentData { }

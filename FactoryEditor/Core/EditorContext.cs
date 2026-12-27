@@ -63,7 +63,7 @@ internal sealed class EditorContext
     public void SaveAll()
     {
         Project?.Prefabs.SaveAll();
-        Log("All prefabs saved;");
+        Log("All assets saved;");
     }
 
     public void Close(Action? afterCLose =null)
@@ -90,7 +90,7 @@ internal sealed class EditorContext
 
         void Reload() => Selected = project.Prefabs.Open(draft.Path, reload: true);
         if (draft.Dirty)
-            Confirm("Discard local changes and reload this prefab?",Reload);
+            Confirm("Discard local changes and reload this asset?",Reload);
         else
             Reload();
     }

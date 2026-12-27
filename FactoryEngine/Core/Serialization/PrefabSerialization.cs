@@ -95,6 +95,13 @@ public static class PrefabSerialization
             return type == typeof(byte) ? JsonValue.Create((byte)value) : JsonValue.Create(value);
         }
 
+        if (type == typeof(
+                System.Collections.Immutable.ImmutableArray<uint>))
+        {
+            return new JsonArray();
+        }
+
+        
         if (type == typeof(uint)) return JsonValue.Create(0u);
         if (type == typeof(double)) return JsonValue.Create(0d);
         if (type == typeof(bool)) return JsonValue.Create(false);

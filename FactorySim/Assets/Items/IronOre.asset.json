@@ -1,0 +1,10 @@
+{
+  "Id": "11b50c73-3bfd-45e2-a7f3-000000000001",
+  "Name": "IronOre",
+  "Type": "item",
+  "Data": {
+    "ItemId": 1,
+    "MaxStack": 100,
+    "Icon": "Textures/raw_iron.png"
+  }
+}

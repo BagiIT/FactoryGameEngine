@@ -1,0 +1,32 @@
+{
+  "Id": "c1fd65a7-ad17-4413-bf33-a1e742e3b1a1",
+  "Name": "Crafter",
+  "Components": [
+    {
+      "Type": "PlacedBlock",
+      "Data": {
+        "Id": "Crafter",
+        "Width": 1,
+        "Height": 1
+      }
+    },
+    {
+      "Type": "GridPosition",
+      "Data": {}
+    },
+    {
+      "Type": "Transform2D",
+      "Data": {}
+    },
+    {
+      "Type": "BuildingSprite",
+      "Data": {
+        "Texture": "Crafter"
+      }
+    },
+    {
+      "Type": "CraftingStationTag",
+      "Data": {}
+    }
+  ]
+}

@@ -146,7 +146,8 @@ public sealed partial class EntityWorld
                 Archetype archetype = _archetypes[i];
                 var columns = archetype.Columns;
 
-                if (columns.ContainsKey(key.First) &&
+                if (!columns.ContainsKey(typeof(PrefabTag)) &&
+                    columns.ContainsKey(key.First) &&
                     (key.Second is null || columns.ContainsKey(key.Second)) &&
                     (key.Third is null || columns.ContainsKey(key.Third)) &&
                     (key.Fourth is null || columns.ContainsKey(key.Fourth)) &&

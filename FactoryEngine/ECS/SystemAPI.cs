@@ -20,6 +20,11 @@ public struct SystemState
     {
         return ref RootSystems.GetGroup<TGroup>().Get<TSystem>();
     }
+
+    public ref TSystem GetSystem<TSystem>() where TSystem : ISystem
+    {
+        return ref RootSystems.Get<TSystem>();
+    }
 }
 
 

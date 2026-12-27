@@ -1,0 +1,11 @@
+{
+  "Id": "11b50c73-3bfd-45e2-a7f3-000000000004",
+  "Name": "Crafter",
+  "Type": "item",
+  "Data": {
+    "ItemId": 4,
+    "MaxStack": 50,
+    "PlacePrefab": "c1fd65a7-ad17-4413-bf33-a1e742e3b1a1",
+    "Icon": "Textures/crafting_table.png"
+  }
+}

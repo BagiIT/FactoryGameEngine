@@ -5,6 +5,7 @@ namespace FactoryEngine.Graphics.OpenGL;
 public sealed class Texture2D : IDisposable
 {
     private readonly GlTexture _texture;
+    public uint Handle => _texture.Id;
     private bool _disposed;
     
     public int Width { get; }

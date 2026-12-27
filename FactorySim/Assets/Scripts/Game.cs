@@ -10,7 +10,8 @@ public sealed class Game : IGame
 {
     private const int ChunkSize = 32;
     private const int CunksPerAxis = 32;
-
+    private const int PlayerInventorySize = 40;
+    
     private readonly TileWorld _world = new TileWorld(chunkSize: ChunkSize);
     
     
@@ -49,8 +50,21 @@ public sealed class Game : IGame
 
     private void InitializeSystems()
     {
-        _systemState = new SystemState(_entities, _rootSystems);
-        _rootSystems.Discover<SimulationSystemGroup>(typeof(ISystem).Assembly,typeof(Game).Assembly);
+        _systemState = new SystemState(
+            _entities,
+            _rootSystems);
+
+        _rootSystems.Add(new PrefabBakingSystem(
+            typeof(Game).Assembly,
+            Path.Combine(
+                AppContext.BaseDirectory,
+                "Assets",
+                "Prefabs")));
+
+        _rootSystems.Discover<SimulationSystemGroup>(
+            typeof(ISystem).Assembly,
+            typeof(Game).Assembly);
+
         try
         {
             _rootSystems.Initialize(ref _systemState);
@@ -77,6 +91,8 @@ public sealed class Game : IGame
         {
             Value = (byte)PlayerStates.None
         });
+        
+        _entities.Set(player, new Inventory(PlayerInventorySize));
     }
 
     private void CreateBuildRequestEntity()
@@ -89,7 +105,7 @@ public sealed class Game : IGame
     }
 
     private void CreateCameraEntity()
-    {
+    { 
         _cameraEntity = _entities.Create();
         
         _entities.Set(_cameraEntity, new CameraComponent

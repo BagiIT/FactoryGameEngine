@@ -6,13 +6,15 @@ internal sealed class EditorProject
 {
     public string Name { get; }
     public string Root { get; }
+    public string Assets { get; }
     
     public PrefabDatabase Prefabs { get; }
     
-    private EditorProject(string name, string root, string folder)
+    private EditorProject(string name, string root, string assets, string folder)
     {
         Name = name;
         Root = root;
+        Assets = assets;
         Prefabs = new PrefabDatabase(folder);
     }
 
@@ -56,7 +58,7 @@ internal sealed class EditorProject
         if (!File.Exists(Resolve("GameProject")) || !Directory.Exists(assets))
             throw new InvalidDataException("Missing game project or Assets directory");
 
-        return new EditorProject(Read("Name"), root, prefabs);
+        return new EditorProject(Read("Name"), root,assets, prefabs);
     }
 
     private static void RequireChild(string parent, string path)

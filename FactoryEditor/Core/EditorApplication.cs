@@ -13,6 +13,7 @@ internal sealed class EditorApplication
     private readonly List<IEditorPanel> _panels =
     [
         new PrefabBrowserPanel(),
+        new DefinitionsPanel(),
         new InspectorPanel()
     ];
     
@@ -223,6 +224,7 @@ internal sealed class EditorApplication
         ImGui.Internal.DockBuilderSplitNode(dockSpaceId, ImGuiDir.Left, 0.55f, out var left, out var right);
         
         ImGui.Internal.DockBuilderDockWindow("Prefabs"u8, left);
+        ImGui.Internal.DockBuilderDockWindow( "Definitions"u8, left);
         ImGui.Internal.DockBuilderDockWindow("Inspector"u8, right);
         
         ImGui.Internal.DockBuilderFinish(dockSpaceId);

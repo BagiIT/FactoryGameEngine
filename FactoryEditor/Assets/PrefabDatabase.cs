@@ -12,6 +12,8 @@ internal sealed class PrefabDraft
     public string Text { get; set; }
 
     public bool Dirty => Original != Text;
+    
+    public bool IsDefinition => Path.EndsWith(".asset.json", StringComparison.OrdinalIgnoreCase);
 
     public PrefabDraft(string path, string? original)
     {
@@ -36,6 +38,31 @@ internal sealed class PrefabDraft
         if (string.IsNullOrWhiteSpace(root["Name"]?.GetValue<string>()))
         {
             throw new InvalidDataException("A prefab needs a Name.");
+        }
+        
+        if (IsDefinition)
+        {
+            if (!Guid.TryParse(root["Id"]?.GetValue<string>(), out var id)
+                || id == Guid.Empty)
+            {
+                throw new InvalidDataException(
+                    "A definition requires a valid GUID.");
+            }
+
+            if (string.IsNullOrWhiteSpace(
+                    root["Type"]?.GetValue<string>()))
+            {
+                throw new InvalidDataException(
+                    "A definition requires a Type.");
+            }
+
+            if (root["Data"] is not JsonObject)
+            {
+                throw new InvalidDataException(
+                    "A definition requires a Data object.");
+            }
+
+            return root;
         }
 
         if (root["Components"] is not JsonArray components)
@@ -63,7 +90,7 @@ internal sealed class PrefabDraft
         if(!Dirty)
             return;
 
-        Parse();
+        Validate();
 
         string folder = System.IO.Path.GetDirectoryName(Path)!;
         
@@ -83,6 +110,79 @@ internal sealed class PrefabDraft
         {
             if(File.Exists(temp))
                 File.Delete(temp);
+        }
+    }
+    
+    public void Validate()
+    {
+        JsonObject root = Parse();
+
+        if (!IsDefinition)
+            return;
+
+        JsonObject data = root["Data"]!.AsObject();
+
+        static void ValidateId(JsonNode? node)
+        {
+            if (node?.GetValue<int>() is not (>= 1 and <= 1_000_000))
+            {
+                throw new InvalidDataException(
+                    "IDs must be between 1 and 1,000,000.");
+            }
+        }
+
+        switch (root["Type"]!.ToString())
+        {
+            case "item":
+            {
+                ValidateId(data["ItemId"]);
+
+                if ((data["MaxStack"]?.GetValue<int>() ?? 100) < 1)
+                {
+                    throw new InvalidDataException(
+                        "MaxStack must be positive.");
+                }
+
+                if (data["PlacePrefab"] is { } prefab &&
+                    !Guid.TryParse(prefab.ToString(), out _))
+                {
+                    throw new InvalidDataException(
+                        "Invalid placement prefab GUID.");
+                }
+
+                break;
+            }
+
+            case "recipe":
+            {
+                ValidateId(data["RecipeId"]);
+
+                if (!(data["Seconds"]?.GetValue<float>() > 0))
+                {
+                    throw new InvalidDataException(
+                        "Recipe duration must be positive.");
+                }
+
+                if (data["Inputs"] is not JsonArray inputs ||
+                    data["Outputs"] is not JsonArray { Count: > 0 } outputs)
+                {
+                    throw new InvalidDataException(
+                        "A recipe requires inputs and at least one output.");
+                }
+
+                foreach (var row in inputs.Concat(outputs))
+                {
+                    ValidateId(row?["ItemId"]);
+
+                    if (!(row?["Amount"]?.GetValue<int>() > 0))
+                    {
+                        throw new InvalidDataException(
+                            "Ingredient amount must be positive.");
+                    }
+                }
+
+                break;
+            }
         }
     }
 }
@@ -105,15 +205,15 @@ internal sealed class PrefabDatabase
 
     public static string Label(string path)
     {
-        return Path.GetFileName(path)[..^".prefab.json".Length];
+        return Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(path));
     }
 
     public void Refresh()
     {
-        string[] disk = Directory.Exists(_folder)
-            ? Directory.GetFiles(_folder, "*.prefab.json", SearchOption.AllDirectories)
-            : [];
-        Files = disk.Union(_open.Keys, StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)
+        string[] disk = Directory.Exists(_folder) ? Directory.GetFiles( _folder, "*.prefab.json", SearchOption.AllDirectories) : [];
+
+        Files = disk.Union(_open.Keys.Where(path => path.EndsWith(".prefab.json", StringComparison.OrdinalIgnoreCase)), StringComparer.OrdinalIgnoreCase)
+            .Order(StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
 
@@ -158,12 +258,52 @@ internal sealed class PrefabDatabase
     {
         foreach (var draft in _open.Values.Where(draft => draft.Dirty))
         {
-            draft.Parse();
+            draft.Validate();
         }
 
         foreach (var draft in _open.Values)
         {
             draft.Save();
         }
+
+        Refresh();
+    }
+    
+    public IEnumerable<string> Definitions(string assets)
+    {
+        return Directory
+            .EnumerateFiles(
+                assets,
+                "*.asset.json",
+                SearchOption.AllDirectories)
+            .Union(_open.Keys.Where(path =>
+                path.EndsWith(
+                    ".asset.json",
+                    StringComparison.OrdinalIgnoreCase)))
+            .Order();
+    }
+    
+    public PrefabDraft CreateDefinition(
+        string path,
+        JsonObject root)
+    {
+        if (_open.ContainsKey(path) || File.Exists(path))
+        {
+            throw new IOException(
+                "An asset with this name already exists.");
+        }
+
+        var draft = new PrefabDraft(path, null)
+        {
+            Text = root.ToJsonString(
+                new JsonSerializerOptions
+                {
+                    WriteIndented = true
+                })
+        };
+
+        _open.Add(path, draft);
+
+        return draft;
     }
 }
