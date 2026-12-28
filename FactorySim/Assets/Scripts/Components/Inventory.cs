@@ -20,16 +20,4 @@ public struct ItemStack
     public uint ItemId;
     public int Amount;
     public bool IsEmpty => ItemId == 0 || Amount <= 0;
-    
-    public ItemStack(uint itemId, int amount)
-    {
-        ItemId = itemId;
-        Amount = amount;
-    }
-
-    public void Clear()
-    {
-        ItemId = 0;
-        Amount = 0;
-    }
 }

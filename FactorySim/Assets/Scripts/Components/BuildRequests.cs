@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices.ComTypes;
+using CommunityToolkit.HighPerformance.Enumerables;
 using FactoryEngine;
 
 namespace FactorySim;
@@ -14,20 +15,24 @@ public enum ConstructionAction
 [System.Serializable]
 public struct BuildRequest
 {
-    public ConstructionAction Action { get; }
-    public int X { get; }
-    public int Y { get; }
-    public BlockId Block { get; }
+    public ConstructionAction Action;
+    public int X;
+    public int Y;
+    public uint ItemId;
+    public int InventorySlot;
+    
     public BuildRequest(
         ConstructionAction action,
         int x = 0,
         int y = 0,
-        BlockId block = BlockId.None)
+        uint itemId = 0,
+        int inventorySlot = -1)
     {
         Action = action;
         X = x;
         Y = y;
-        Block = block;
+        ItemId = itemId;
+        InventorySlot = inventorySlot;
     }
 }
 

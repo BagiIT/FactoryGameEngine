@@ -7,7 +7,7 @@ public sealed class UpdateOrderAttribute : Attribute
     public bool OrderLast { get; set; }
 }
 
-[AttributeUsage(AttributeTargets.Struct | AttributeTargets.Class)]
+[AttributeUsage(AttributeTargets.Struct | AttributeTargets.Class, AllowMultiple = true,Inherited = false)]
 public sealed class UpdateBeforeAttribute : Attribute
 {
     public Type Target { get; }
@@ -17,7 +17,7 @@ public sealed class UpdateBeforeAttribute : Attribute
         Target = target;
     }
 }
-[AttributeUsage(AttributeTargets.Struct | AttributeTargets.Class)]
+[AttributeUsage(AttributeTargets.Struct | AttributeTargets.Class, AllowMultiple = true,Inherited = false)]
 public sealed class UpdateAfterAttribute : Attribute
 {
     public Type Target { get; }

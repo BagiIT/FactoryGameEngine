@@ -16,6 +16,20 @@ public sealed class DefinitionSystem : SystemBase
     {
         return Find(_items, id);
     }
+    
+    public bool TryGetItem(uint id, out ItemDefinition item)
+    {
+        if (id > 0 &&
+            id < _items.Length &&
+            _items[id] is { } definition)
+        {
+            item = definition;
+            return true;
+        }
+
+        item = null!;
+        return false;
+    }
 
     public RecipeDefinition Recipe(uint id)
     {

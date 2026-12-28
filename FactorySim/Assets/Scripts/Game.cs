@@ -93,6 +93,19 @@ public sealed class Game : IGame
         });
         
         _entities.Set(player, new Inventory(PlayerInventorySize));
+        _entities.Set(player, new InventoryInteraction
+        {
+            SelectedSlot = -1,
+            DragSourceSlot = -1,
+            
+            DragAmount = 0,
+            DragItemId = 0,
+            
+            IsDragging = false,
+            IsSplitting =  false,
+            
+            IsOpen = false
+        });
     }
 
     private void CreateBuildRequestEntity()

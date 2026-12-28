@@ -114,7 +114,7 @@ public static class InventoryUtils
             remaining -= removed;
 
             if (slot.Amount == 0)
-                slot.Clear();
+                slot = default;
 
             if (remaining == 0)
                 return true;
