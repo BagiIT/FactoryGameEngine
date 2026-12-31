@@ -11,8 +11,15 @@ public sealed class Game : IGame
     private const int ChunkSize = 32;
     private const int CunksPerAxis = 32;
     private const int PlayerInventorySize = 40;
-    
-    private readonly TileWorld _world = new TileWorld(chunkSize: ChunkSize);
+
+    private readonly TileWorld _world = new(chunkSize: ChunkSize, settings: new WorldGenerationSettings
+    {
+        Seed = Random.Shared.Next(),
+        Frequency = 0.015f,
+        Octaves = 4,
+        Lacunarity = 2f,
+        Gain = 0.5f
+    });
     
     
     private readonly EntityWorld _entities = new();
@@ -144,6 +151,8 @@ public sealed class Game : IGame
 
     private void InitializeWorld()
     {
+        Console.WriteLine($"World seed: {_world.Seed}");
+        
         const int firstChunk = -(CunksPerAxis / 2);
         const int endChunk = firstChunk + CunksPerAxis;
 

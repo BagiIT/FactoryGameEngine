@@ -15,12 +15,14 @@ public sealed class InventoryUISystem : SystemBase
     private const float GhostOpacity = 0.35f;
     private const float GhostBrightness = 0.65f;
 
-    private const float PickupDuraction = 0.1f;
+    private const float PickupDuration  = 0.1f;
+    private const float PickupScale = 0.15f;
+
 
     private float _pickupTimer;
-    private float2 _pickupStartPos;
+    private float2 _pickupStartPosition;
     private bool _wasDragging;
-    
+
 
     private static readonly float2 SlotSize =
         new float2(72f, 72f);
@@ -47,12 +49,14 @@ public sealed class InventoryUISystem : SystemBase
                      RefRW<InventoryInteraction>,
                      RefRW<PlayerState>>(ref state))
         {
-            ref Inventory inventory = ref pinventory.ValueRW;
+            ref Inventory inventory =
+                ref pinventory.ValueRW;
 
             ref InventoryInteraction inventoryInteraction =
                 ref interaction.ValueRW;
 
-            ref PlayerState playerState = ref pstate.ValueRW;
+            ref PlayerState playerState =
+                ref pstate.ValueRW;
 
             HandleInput(
                 ref inventoryInteraction,
@@ -64,9 +68,18 @@ public sealed class InventoryUISystem : SystemBase
                 ref playerState);
 
             if (!inventoryInteraction.IsOpen)
+            {
+                inventoryInteraction.CancelDrag();
+
+                _wasDragging = false;
+                _pickupTimer = 0f;
+
                 break;
-            
-            InventorySlotInteraction.UpdateDrag(ref inventoryInteraction, state.DeltaTime);
+            }
+
+            InventorySlotInteraction.UpdateDrag(
+                ref inventoryInteraction,
+                state.DeltaTime);
 
             DrawInventory(
                 inventory,
@@ -76,6 +89,9 @@ public sealed class InventoryUISystem : SystemBase
             if (!inventoryInteraction.IsOpen)
             {
                 inventoryInteraction.CancelDrag();
+
+                _wasDragging = false;
+
                 break;
             }
 
@@ -84,8 +100,13 @@ public sealed class InventoryUISystem : SystemBase
 
             if (inventoryInteraction.IsDragging)
             {
-                DrawDraggedItem(inventoryInteraction);
+                DrawDraggedItem(
+                    inventoryInteraction,
+                    state.DeltaTime);
             }
+
+            _wasDragging =
+                inventoryInteraction.IsDragging;
 
             break;
         }
@@ -273,10 +294,20 @@ public sealed class InventoryUISystem : SystemBase
         float2 min = ImGui.GetItemRectMin();
         float2 max = ImGui.GetItemRectMax();
 
+        // Capture the original icon position when dragging begins.
+        if (dragSource && !_wasDragging)
+        {
+            _pickupStartPosition =
+                (min + max) * 0.5f -
+                new float2(0f, 4f);
+
+            _pickupTimer = 0f;
+        }
+
         var draw = ImGui.GetWindowDrawList();
 
         bool hovered =
-            InventorySlotInteraction.IsSlotHovered();
+            InventorySlotInteraction.IsSlotHovered(interaction.IsDragging);
 
         // Potential drop destination.
         if (hovered &&
@@ -323,7 +354,7 @@ public sealed class InventoryUISystem : SystemBase
             _definitions.Item(slot.ItemId);
 
         // Ghost when the entire stack is being dragged.
-        bool ghost = dragSource;
+        bool ghost = dragSource && displayedAmount == 0;
 
         float4 tint = ghost
             ? new float4(
@@ -429,7 +460,8 @@ public sealed class InventoryUISystem : SystemBase
     }
 
     private void DrawDraggedItem(
-        in InventoryInteraction interaction)
+        in InventoryInteraction interaction,
+        float deltaTime)
     {
         if (interaction.DragItemId == 0 ||
             interaction.DragAmount <= 0)
@@ -437,59 +469,146 @@ public sealed class InventoryUISystem : SystemBase
             return;
         }
 
-        ItemDefinition item =
-            _definitions.Item(interaction.DragItemId);
+        float2 mousePosition = ImGui.GetMousePos();
 
-        ImGui.BeginTooltip();
+        float2 position = mousePosition;
 
-        try
+        float scale = 1f;
+
+        // Only animate during pickup.
+        if (_pickupTimer < PickupDuration)
         {
-            if (_graphics.TryGetItemIcon(
-                    interaction.DragItemId,
-                    out var region))
-            {
-                var texture = new ImTextureRef
-                {
-                    _TexID = new ImTextureID(
-                        (nint)region.Texture.Handle)
-                };
+            _pickupTimer += deltaTime;
 
-                float width =
-                    (region.UVMax.X - region.UVMin.X) *
-                    region.Texture.Width;
+            float t = Math.Clamp(
+                _pickupTimer / PickupDuration,
+                0f,
+                1f);
 
-                float height =
-                    (region.UVMax.Y - region.UVMin.Y) *
-                    region.Texture.Height;
+            // EaseOutCubic
+            float inverse = 1f - t;
 
-                float largestDimension =
-                    MathF.Max(width, height);
+            float eased =
+                1f - inverse * inverse * inverse;
 
-                if (largestDimension > 0f)
-                {
-                    float scale =
-                        IconSize / largestDimension;
+            // Move from the inventory slot to the mouse.
+            position =
+                _pickupStartPosition +
+                (mousePosition - _pickupStartPosition) * eased;
 
-                    float2 size =
-                        new float2(width, height) * scale;
-
-                    ImGui.Image(
-                        texture,
-                        size,
-                        region.UVMin,
-                        region.UVMax);
-                }
-            }
-            else
-            {
-                ImGui.Text(item.Name);
-            }
-
-            ImGui.Text($"x{interaction.DragAmount}");
+            // Small lifting effect.
+            scale =
+                1f + PickupScale *
+                MathF.Sin(t * MathF.PI);
         }
-        finally
-        {
-            ImGui.EndTooltip();
-        }
+
+        DrawFloatingIcon(
+            interaction.DragItemId,
+            interaction.DragAmount,
+            position,
+            scale);
     }
+
+    private void DrawFloatingIcon(
+        uint itemId,
+        int amount,
+        float2 position,
+        float scale)
+    {
+        var draw = ImGui.GetForegroundDrawList();
+
+        float2 half =
+            new float2(IconSize, IconSize) *
+            (0.5f * scale);
+
+        if (_graphics.TryGetItemIcon(
+                itemId,
+                out var region))
+        {
+            var texture = new ImTextureRef
+            {
+                _TexID = new ImTextureID(
+                    (nint)region.Texture.Handle)
+            };
+
+            float width =
+                (region.UVMax.X - region.UVMin.X) *
+                region.Texture.Width;
+
+            float height =
+                (region.UVMax.Y - region.UVMin.Y) *
+                region.Texture.Height;
+
+            float largestDimension =
+                MathF.Max(width, height);
+
+            if (largestDimension <= 0f)
+                return;
+
+            float imageScale =
+                IconSize / largestDimension * scale;
+
+            half = new float2(width, height) *
+                   (imageScale * 0.5f);
+
+            // Shadow
+            float2 shadowOffset =
+                new float2(3f, 4f);
+
+            draw.AddImage(
+                texture,
+                position - half + shadowOffset,
+                position + half + shadowOffset,
+                region.UVMin,
+                region.UVMax,
+                ImGui.GetColorU32(
+                    new float4(0f, 0f, 0f, 0.45f)));
+
+            // Item icon
+            draw.AddImage(
+                texture,
+                position - half,
+                position + half,
+                region.UVMin,
+                region.UVMax,
+                ImGui.GetColorU32(float4.One));
+        }
+        else
+        {
+            ItemDefinition item =
+                _definitions.Item(itemId);
+
+            float2 nameSize =
+                ImGui.CalcTextSize(item.Name);
+
+            draw.AddText(
+                position - nameSize * 0.5f,
+                ImGui.GetColorU32(float4.One),
+                item.Name);
+        }
+
+        string count = amount.ToString();
+
+        float2 textSize =
+            ImGui.CalcTextSize(count);
+
+        float2 textPosition =
+            position + half -
+            textSize +
+            new float2(3f, 3f);
+
+        // Text shadow
+        draw.AddText(
+            textPosition + float2.One,
+            ImGui.GetColorU32(
+                new float4(0f, 0f, 0f, 1f)),
+            count);
+
+        // Quantity
+        draw.AddText(
+            textPosition,
+            ImGui.GetColorU32(float4.One),
+            count);
+    }
+
 }
